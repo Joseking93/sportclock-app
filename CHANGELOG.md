@@ -2,6 +2,11 @@
 
 Newest first. Each version's APK is attached to its GitHub Release.
 
+## 2.37 (5 Dec 2026)
+
+- **Delayed kick-offs move in the app.** When a match starts late or is moved on the day (United v Coventry went from 15:00 to 16:35 UTC), the app takes ESPN's kick-off time. The list, the NEXT UP card, the countdowns, the widget and the alerts all follow it, and the row shows Moved. The app checks games starting in the next three hours as well as live ones, so a delay usually shows before the old kick-off time.
+- **Every UFC card is listed.** UFC events now come from ESPN's schedule every day, not a hand-kept list that stopped in early November. Fight Nights like Adesanya v Kopylov in Riyadh are back, and changed main events update by themselves.
+
 ## 2.36 (27 Nov 2026)
 
 - **F1 Live opens at once.** The latest live timing is kept on the phone and shared by the F1 page, the Weekend panel and the alerts. Opening the F1 page starts loading it whichever tab you're on. Home keeps it fresh from half an hour before a session. A tapped notification opens on what the alert check just fetched. If the copy is older than a minute it's shown with "Updating…" while the new one loads.

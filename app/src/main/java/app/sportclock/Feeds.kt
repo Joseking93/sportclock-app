@@ -26,7 +26,7 @@ import java.util.Locale
  * Polling stays light: scores only while a match is on, lineups from an hour before kick-off.
  */
 
-private const val UA = "SportClock/2.36 (personal Android app)"
+private const val UA = "SportClock/2.37 (personal Android app)"
 
 /** Like [httpGet] but with a given User-Agent, for sites that serve browsers only (the FIA). */
 internal fun httpGetAs(url: String, ua: String): String {
@@ -140,6 +140,7 @@ suspend fun espnScores(events: List<Event>): Map<String, Score> = coroutineScope
     val out = HashMap<String, Score>()
     for (e in wanted) {
         val m = matchEspn(e, boards[ESPN_COMP.getValue(e.code) to espnDate(e.start)].orEmpty()) ?: continue
+        KickOffs.note(e, m.start)                                    // a delayed or moved kick-off (KickOffs.kt)
         val status = when (m.state) { "in" -> if (m.detail.contains("HT", true) || m.detail.contains("Half", true)) "PAUSED" else "IN_PLAY"; "post" -> "FINISHED"; else -> "TIMED" }
         out[e.id] = Score(status, m.homeScore, m.awayScore, null, m.detail, m.id, m.league)
     }

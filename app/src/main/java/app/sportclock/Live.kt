@@ -95,6 +95,7 @@ object Live {
             }
         }
         save(ctx, st, now)
+        Repo.kickOffsChanged(ctx)
         runCatching { SportClockWidget().updateAll(ctx) }
         val am = ctx.getSystemService(AlarmManager::class.java)
         when {
@@ -111,6 +112,7 @@ object Live {
         val s = st.optJSONObject(key) ?: JSONObject().also { st.put(key, it) }
         if (s.optBoolean("ft")) return "post"
         val m = Looks.espnMatch(e) ?: return null
+        KickOffs.note(e, m.start)                                    // delayed? the list and alerts follow (KickOffs.kt)
         val o = espnSummary(m.league, m.id)
         val comp = o.optJSONObject("header")?.optJSONArray("competitions")?.optJSONObject(0) ?: return null
         val type = comp.optJSONObject("status")?.optJSONObject("type")

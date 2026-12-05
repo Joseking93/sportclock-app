@@ -12,7 +12,10 @@ import java.util.TimeZone
 /** 2.34: the card through a match, the week strip, league pages, walkouts, alert kinds and win chances. */
 class HomeLogicTest {
     init { TimeZone.setDefault(TimeZone.getTimeZone("Africa/Nairobi")) }
-    private val events = parseEvents(File("../../sportclock/data.json").readText()).first
+    private val events = parseEvents(File("../../sportclock/data.json").readText()).first.let { es ->      // the data file rolls on; keep 22 Nov's game
+        if (es.any { it.teams == listOf("Liverpool", "Manchester United") }) es else (es + Event("ENG|Liverpool v Manchester United|Kick-off|2026-11-22T16:30:00Z",
+            Sport.FOOTBALL, "ENG", "Premier League", "Liverpool v Manchester United", "Kick-off", Instant.parse("2026-11-22T16:30:00Z"), 115, "Anfield",
+            "confirmed", listOf("Liverpool", "Manchester United"), null, null, null)).sortedBy { it.start } }
     private val favs = Kind.entries.associateWith<Kind, Person?> { null }
     private val follows = setOf("c:F1", "t:Manchester United", "c:UFC")
     private fun ev(code: String, title: String, session: String, start: String, mins: Long = 120, teams: List<String> = emptyList(), status: String = "confirmed") =
@@ -123,5 +126,29 @@ class HomeLogicTest {
         val bruno = person("bruno-fernandes")
         assertEquals("4-2-3-1 · Fernandes starts", lineupLine(MatchSheet(lfc, mu, emptyList()), e, "t:Manchester United", bruno))
         assertEquals("Both elevens are out · tap to see", lineupLine(MatchSheet(lfc, mu, emptyList()), e, "c:ENG", bruno))
+    }
+
+    /** 2.37: United v Coventry was listed for 15:00 UTC and kicked off at 16:35; ESPN's time takes over, and gives back when it agrees. */
+    @Test fun delayedKickOffMoves() {
+        KickOffs.clear()
+        val mu = ev("ENG", "Manchester United v Coventry City", "Kick-off", "2026-12-05T15:00:00Z", 115, listOf("Manchester United", "Coventry City"))
+        val other = ev("ENG", "Arsenal v Everton", "Kick-off", "2026-12-05T15:30:00Z", 115, listOf("Arsenal", "Everton"))
+        val list = listOf(mu, other)
+        KickOffs.note(mu, Instant.parse("2026-12-05T15:02:00Z"))                // two minutes off: not a move
+        assertTrue(!KickOffs.takeDirty() && KickOffs.apply(list) === list)
+        KickOffs.note(mu, Instant.parse("2026-12-05T16:35:00Z"))
+        assertTrue(KickOffs.takeDirty())
+        val moved = KickOffs.apply(list)
+        assertEquals(listOf(other.id, mu.id), moved.map { it.id })               // same id, now after Arsenal
+        val m = moved.last()
+        assertEquals(Instant.parse("2026-12-05T16:35:00Z"), m.start)
+        assertTrue(!m.started(Instant.parse("2026-12-05T15:30:00Z")))            // not "live" at the old time
+        assertTrue(pillFor(m, Instant.parse("2026-12-05T13:00:00Z")) == Pill.Moved)
+        // noted again against the moved event: no change; ESPN back on the listed time: moves back
+        KickOffs.note(m, Instant.parse("2026-12-05T16:35:00Z")); assertTrue(!KickOffs.takeDirty())
+        KickOffs.note(m, Instant.parse("2026-12-05T15:00:00Z")); assertTrue(KickOffs.takeDirty())
+        val back = KickOffs.apply(moved).first { it.id == mu.id }
+        assertEquals(mu.start, back.start); assertNull(back.movedFrom)
+        KickOffs.clear()
     }
 }

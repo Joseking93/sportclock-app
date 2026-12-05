@@ -33,7 +33,10 @@ import java.util.TimeZone
 class HomeShotsTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     init { TimeZone.setDefault(TimeZone.getTimeZone("Africa/Nairobi")) }
-    private val events = parseEvents(File("../../sportclock/data.json").readText()).first
+    private val events = parseEvents(File("../../sportclock/data.json").readText()).first.let { es ->      // the data file rolls on; keep 22 Nov's game
+        if (es.any { it.teams == listOf("Liverpool", "Manchester United") }) es else (es + Event("ENG|Liverpool v Manchester United|Kick-off|2026-11-22T16:30:00Z",
+            Sport.FOOTBALL, "ENG", "Premier League", "Liverpool v Manchester United", "Kick-off", Instant.parse("2026-11-22T16:30:00Z"), 115, "Anfield",
+            "confirmed", listOf("Liverpool", "Manchester United"), null, null, null)).sortedBy { it.start } }
     private val lvMu = events.first { it.teams == listOf("Liverpool", "Manchester United") }
 
     private fun settle(secs: Int) = repeat(secs * 2) { Thread.sleep(500); rule.mainClock.advanceTimeBy(500); rule.waitForIdle() }

@@ -59,6 +59,9 @@ object Repo {
             val extra = (cups + nations + walks).distinctBy { it.id }
             if (extra.isNotEmpty() || base.size != d.events.size) _data.value = d.copy(events = (base + extra).sortedBy { it.start })
         }
+        // kick-offs ESPN has moved since the file was built (KickOffs.kt)
+        KickOffs.load(ctx)
+        applyKickOffs()
         _data.value
     }
 
@@ -76,6 +79,17 @@ object Repo {
             if (c.responseCode != 200) error("HTTP ${c.responseCode}")
             return c.inputStream.bufferedReader().readText()
         } finally { c.disconnect() }
+    }
+
+    /** Puts the moved kick-offs into the loaded events (a no-op when none moved). */
+    fun applyKickOffs() { _data.value?.let { d -> val a = KickOffs.apply(d.events); if (a !== d.events) _data.value = d.copy(events = a) } }
+
+    /** After a score refresh or live check found a kick-off moved: keep it, move it in the list, and re-arm the alerts. */
+    fun kickOffsChanged(ctx: Context) {
+        if (!KickOffs.takeDirty()) return
+        KickOffs.save(ctx)
+        applyKickOffs()
+        _data.value?.let { runCatching { Alerts.reschedule(ctx, it.events) } }
     }
 
     /** Football scores for these events, fetched by the phone from ESPN (see Feeds.kt). Keyed by our event id. */

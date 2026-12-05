@@ -135,14 +135,17 @@ fun App(onTextScale: (Float) -> Unit = {}, onTheme: (String, String) -> Unit = {
     }
     LaunchedEffect(tab, page) { Diag.log("screen ${page ?: tab.name.lowercase()}") }
     LaunchedEffect(detail) { detail?.let { Diag.log("open ${it.id} ${it.title}") } }
-    // Scores from ESPN for today's and yesterday's football: every 2 minutes while a match is on, otherwise every 15.
+    // Scores from ESPN for today's and yesterday's football: every 2 minutes while a match is on, otherwise every 15. Games
+    // starting in the next three hours are asked about too, so a delayed kick-off moves before the listed time (KickOffs.kt).
     LaunchedEffect(data) {
         while (true) {
             val t = Instant.now()
-            val pool = data?.events.orEmpty().filter { (it.sport == Sport.FOOTBALL || it.sport == Sport.NFL) && it.started(t) && it.start.isAfter(t.minusSeconds(30 * 3600)) }
+            val pool = data?.events.orEmpty().filter { (it.sport == Sport.FOOTBALL || it.sport == Sport.NFL) && !it.isTbc &&
+                it.start.isBefore(t.plusSeconds(3 * 3600)) && it.start.isAfter(t.minusSeconds(30 * 3600)) }
             val live = pool.any { it.inProgress(t) }
             if (pool.isNotEmpty()) scores = Repo.scores(if (live) pool.filter { it.inProgress(t) || scores.matches[it.id] == null } else pool)
                 .let { fresh -> if (live) Scores(scores.matches + fresh.matches, fresh.fetchedAt, fresh.error) else fresh }
+            Repo.kickOffsChanged(ctx)
             delay(if (live) 120_000 else 900_000)
         }
     }
