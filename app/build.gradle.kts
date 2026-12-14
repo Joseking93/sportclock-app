@@ -12,8 +12,8 @@ android {
         applicationId = "app.sportclock"   // same id and key as the web-app APK, so this installs as an update
         minSdk = 26
         targetSdk = 36
-        versionCode = 44
-        versionName = "2.37"
+        versionCode = 45
+        versionName = "2.38"
     }
 
     signingConfigs {

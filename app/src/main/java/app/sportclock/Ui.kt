@@ -93,9 +93,11 @@ fun FilterPills(selected: Filter, onSelect: (Filter) -> Unit) {
         Filter.entries.filter { it != Filter.NFL || AlertChoices.follows.any { t -> tokenSport(t) == Sport.NFL } }.forEach { f ->
             val on = f == selected
             Row(
-                Modifier.height(40.dp).clip(RoundedCornerShape(20.dp))
-                    .background(if (on) C.lime else Color.Transparent)
-                    .border(1.dp, if (on) C.lime else C.outline, RoundedCornerShape(20.dp))
+                Modifier.height(40.dp)
+                    .then(if (Themes.glass) (if (on) Modifier.glass(RoundedCornerShape(20.dp), tint = C.lime).background(C.lime.copy(alpha = .82f))
+                        else Modifier.glass(RoundedCornerShape(20.dp)))
+                        else Modifier.clip(RoundedCornerShape(20.dp)).background(if (on) C.lime else Color.Transparent)
+                            .border(1.dp, if (on) C.lime else C.outline, RoundedCornerShape(20.dp)))
                     .clickable { onSelect(f) }
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -159,7 +161,7 @@ fun HeroCard(h: Hero, now: Instant, pinned: Boolean, onPin: () -> Unit, onOpen: 
     Box(
         Modifier.fillMaxWidth().heightIn(min = 204.dp).clip(shape)
             .background(Brush.radialGradient(listOf(Themes.current.heroA, Themes.current.heroB), center = Offset(0f, 600f), radius = 900f))
-            .border(1.dp, C.limeDim, shape)
+            .then(if (Themes.glass) Modifier.glassRim(shape) else Modifier.border(1.dp, C.limeDim, shape))
             .combinedClickable(onClick = onOpen, onLongClick = onPin)
     ) {
         if (person == null && look != null) BadgeBackdrop(look, Modifier.matchParentSize())
@@ -201,7 +203,8 @@ fun HeroCard(h: Hero, now: Instant, pinned: Boolean, onPin: () -> Unit, onOpen: 
 
         Row(Modifier.align(Alignment.TopEnd).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             person?.let { p ->
-                Row(Modifier.height(28.dp).clip(RoundedCornerShape(14.dp)).background(C.bg.copy(alpha = .78f)).border(1.dp, C.lime.copy(alpha = .4f), RoundedCornerShape(14.dp))
+                Row(Modifier.height(28.dp).then(if (Themes.glass) Modifier.glass(RoundedCornerShape(14.dp), tint = Color.Black)
+                    else Modifier.clip(RoundedCornerShape(14.dp)).background(C.bg.copy(alpha = .78f)).border(1.dp, C.lime.copy(alpha = .4f), RoundedCornerShape(14.dp)))
                     .padding(start = 3.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Image(painterResource(p.avatar), null, contentScale = ContentScale.Crop, alignment = BiasAlignment(p.fx * 2 - 1, p.fy * 2 - 1),
                         modifier = Modifier.size(22.dp).clip(CircleShape))
@@ -210,7 +213,7 @@ fun HeroCard(h: Hero, now: Instant, pinned: Boolean, onPin: () -> Unit, onOpen: 
                 }
                 Spacer(Modifier.width(6.dp))
             }
-            if (h.token != null) Box(Modifier.size(32.dp).clip(CircleShape).background(C.bg.copy(alpha = .78f)).combinedClickable(onClick = onPin), contentAlignment = Alignment.Center) {
+            if (h.token != null) Box(Modifier.size(32.dp).then(if (Themes.glass) Modifier.glass(CircleShape, tint = Color.Black) else Modifier.clip(CircleShape).background(C.bg.copy(alpha = .78f))).combinedClickable(onClick = onPin), contentAlignment = Alignment.Center) {
                 Icon(if (pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin, if (pinned) "Unpin" else "Pin to top", Modifier.size(17.dp), tint = if (pinned) C.lime else C.fg2)
             }
         }
@@ -229,7 +232,7 @@ fun Ring(start: Instant, modifier: Modifier = Modifier) {
     LaunchedEffect(start) { while (true) { t = Instant.now(); kotlinx.coroutines.delay(1000L - System.currentTimeMillis() % 1000L) } }
     val secs = Duration.between(t, start).seconds.coerceAtLeast(0)
     val frac = (1f - secs / 7200f).coerceIn(0f, 1f)
-    Box(modifier.size(88.dp).clip(CircleShape).background(C.bg.copy(alpha = .7f)), contentAlignment = Alignment.Center) {
+    Box(modifier.size(88.dp).then(if (Themes.glass) Modifier.glass(CircleShape, tint = Color.Black) else Modifier.clip(CircleShape).background(C.bg.copy(alpha = .7f))), contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize().padding(3.dp)) {
             drawCircle(C.ringTrack, style = Stroke(6.dp.toPx()))
             if (frac > 0f) drawArc(C.lime, -90f, 360f * frac, false, style = Stroke(6.dp.toPx(), cap = StrokeCap.Round))
@@ -255,7 +258,7 @@ fun countdown(secs: Long): String {
 fun HeroPager(heroes: List<Hero>, now: Instant, pinned: String?, onPin: (Hero) -> Unit, onOpen: (Event) -> Unit, scores: Map<String, Score> = emptyMap(),
               onPage: (Hero) -> Unit) {
     if (heroes.isEmpty()) {
-        Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(120.dp).clip(RoundedCornerShape(20.dp)).background(C.tile), contentAlignment = Alignment.Center) {
+        Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(120.dp).glass(RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
             Text("Nothing coming up for what you follow", color = C.fg2, fontFamily = Inter, fontSize = 15.sp)
         }
         return
@@ -307,7 +310,7 @@ fun PillView(p: Pill) {
 fun EventRow(e: Event, now: Instant, score: Score? = null, highlight: Boolean = false, showDay: Boolean = true, onClick: () -> Unit = {}) {
     val showScore = score != null && score.home != null && score.away != null && score.status in setOf("IN_PLAY", "PAUSED", "FINISHED") && !Spoilers.hidden(e)
     Row(
-        Modifier.padding(horizontal = 16.dp).fillMaxWidth().heightIn(min = 60.dp).clip(RoundedCornerShape(12.dp)).background(C.tile)
+        Modifier.padding(horizontal = 16.dp).fillMaxWidth().heightIn(min = 60.dp).glass(RoundedCornerShape(12.dp))
             .combinedClickable(onClick = onClick).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

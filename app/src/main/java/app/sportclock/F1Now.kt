@@ -213,7 +213,7 @@ fun F1NowPanel(session: Event, onPage: (String) -> Unit) {
 
         // two tiles: the clock or the lap, and the track with any flagged sectors
         Row(Modifier.padding(top = 14.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(C.tile2).padding(horizontal = 12.dp, vertical = 10.dp)) {
+            Column(Modifier.weight(1f).fillMaxHeight().glass(RoundedCornerShape(14.dp), inner = true).padding(horizontal = 12.dp, vertical = 10.dp)) {
                 val lap = s?.takeIf { it.racing && it.lap != null }
                 val left = s?.left(tick)
                 val best = s?.lines?.firstOrNull { it.pos == 1 }?.best
@@ -226,7 +226,7 @@ fun F1NowPanel(session: Event, onPage: (String) -> Unit) {
                     else -> sessName(session.session)
                 }, style = Digits, color = C.fg, fontSize = 28.sp, maxLines = 1)
             }
-            Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = 72.dp).clip(RoundedCornerShape(14.dp)).background(C.tile2)) {
+            Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = 72.dp).glass(RoundedCornerShape(14.dp), inner = true)) {
                 map?.let { m ->
                     val whole = if (kind in setOf("vsc", "sc", "red")) (if (kind == "red") RED else YELLOW) else null
                     TrackCanvas(m, flagged, whole, Modifier.fillMaxSize().padding(2.dp))
@@ -285,7 +285,7 @@ fun TyreBadge(compound: String, size: Dp = 24.dp) {
 @Composable
 private fun NowRow(s: F1Snapshot, l: F1Line) {
     val d = s.drivers[l.number]
-    Row(Modifier.padding(top = 3.dp).fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(C.tile2).height(40.dp).padding(end = 10.dp),
+    Row(Modifier.padding(top = 3.dp).fillMaxWidth().glass(RoundedCornerShape(8.dp), inner = true).height(40.dp).padding(end = 10.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(4.dp).fillMaxHeight().background(teamColor(d?.colour.orEmpty())))
         Text(if (l.pos == 99) "–" else "${l.pos}", Modifier.width(34.dp).padding(start = 8.dp), style = Digits, fontSize = 17.sp, color = if (l.pos == 1) C.lime else C.fg)

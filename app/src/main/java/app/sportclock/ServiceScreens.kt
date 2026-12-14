@@ -46,7 +46,7 @@ fun UpdateScreen(onBack: () -> Unit) {
         Text("Updates", color = C.fg, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 26.sp, modifier = Modifier.padding(start = 20.dp))
         Text("You have SportClock $mine", color = C.fg2, fontFamily = Inter, fontSize = 14.sp, modifier = Modifier.padding(start = 20.dp, top = 2.dp))
         Spacer(Modifier.height(16.dp))
-        Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.tile).padding(18.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().glass(RoundedCornerShape(16.dp)).padding(18.dp)) {
             when (val s = state) {
                 Up.Checking -> Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(color = C.lime, modifier = Modifier.size(20.dp), strokeWidth = 2.dp); Spacer(Modifier.width(12.dp))

@@ -55,7 +55,7 @@ fun F1RadioView(e: Event, now: Instant) {
         Text("Team radio", color = C.lime, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         Text("${list.size} clips from this session · tap one to play", color = C.fg2, fontFamily = Inter, fontSize = 12.5.sp)
         val shown = list.reversed().let { if (all) it else it.take(12) }
-        Column(Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.tile2)) {
+        Column(Modifier.padding(top = 8.dp).fillMaxWidth().glass(RoundedCornerShape(14.dp), inner = true)) {
             shown.forEachIndexed { i, c ->
                 if (i > 0) Box(Modifier.padding(start = 56.dp).fillMaxWidth().height(1.dp).background(C.line))
                 val on = playing == c.url
@@ -78,7 +78,7 @@ fun F1RadioView(e: Event, now: Instant) {
                 }
             }
         }
-        if (!all && list.size > 12) Text("Show all ${list.size}", Modifier.padding(top = 8.dp).clip(RoundedCornerShape(10.dp)).background(C.tile2)
+        if (!all && list.size > 12) Text("Show all ${list.size}", Modifier.padding(top = 8.dp).glass(RoundedCornerShape(10.dp), inner = true)
             .clickable { all = true }.padding(horizontal = 14.dp, vertical = 8.dp), color = C.lime, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
         Text("Team radio from OpenF1 (openf1.org) · minutes from the session start", color = C.fg3, fontFamily = Inter, fontSize = 11.sp,
             modifier = Modifier.padding(top = 6.dp))
@@ -93,7 +93,7 @@ fun BoutView(e: Event, now: Instant) {
     var bout by remember(e.id) { mutableStateOf<BoxBout?>(null) }
     LaunchedEffect(e.id) { bout = runCatching { Boxing.bout(e) }.getOrNull() }
     val b = bout ?: return
-    Column(Modifier.padding(top = 16.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.tile2).padding(14.dp)) {
+    Column(Modifier.padding(top = 16.dp).fillMaxWidth().glass(RoundedCornerShape(14.dp), inner = true).padding(14.dp)) {
         if (b.title.isNotBlank()) Text(b.title, color = C.lime, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
             modifier = Modifier.padding(bottom = 8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {

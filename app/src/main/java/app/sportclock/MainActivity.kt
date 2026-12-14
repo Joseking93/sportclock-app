@@ -102,7 +102,7 @@ fun App(onTextScale: (Float) -> Unit = {}, onTheme: (String, String) -> Unit = {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val st = remember { AppState(ctx) }
-    remember { AlertChoices.load(ctx); Spoilers.load(ctx); Themes.cardArt = Settings.cardArt(ctx); Themes.compOn = Settings.compThemes(ctx) }
+    remember { AlertChoices.load(ctx); Spoilers.load(ctx); Themes.cardArt = Settings.cardArt(ctx); Themes.compOn = Settings.compThemes(ctx); Themes.glass = Settings.glass(ctx) }
     var welcome by remember { mutableStateOf(Repo.isNewInstall(ctx)) }
     val data by Repo.data.collectAsState()
     var now by remember { mutableStateOf(Instant.now()) }
@@ -189,10 +189,13 @@ fun App(onTextScale: (Float) -> Unit = {}, onTheme: (String, String) -> Unit = {
         return
     }
 
+    // liquid glass: the tab bar floats over the screen and shows what scrolls under it (Glass.kt)
+    val backdrop = remember { Backdrop() }
+    val floating = Themes.glass && page == null
     Scaffold(
         containerColor = C.bg,
         bottomBar = {
-            if (page == null) NavigationBar(containerColor = C.nav, tonalElevation = 0.dp) {
+            if (page == null && !Themes.glass) NavigationBar(containerColor = C.nav, tonalElevation = 0.dp) {
                 Tab.entries.forEach { t ->
                     NavigationBarItem(selected = tab == t, onClick = { tab = t }, icon = { if (t == Tab.MINE) MyTabIcon(myTab, data?.events.orEmpty()) else Icon(t.icon, null) },
                         label = { Text(if (t == Tab.MINE) myTabLabel(myTab) else t.label, fontFamily = Inter, fontWeight = FontWeight.SemiBold, maxLines = 1) },
@@ -202,7 +205,12 @@ fun App(onTextScale: (Float) -> Unit = {}, onTheme: (String, String) -> Unit = {
             }
         },
     ) { pad ->
-        Box(Modifier.padding(pad).fillMaxSize()) {
+      Box(Modifier.fillMaxSize()) {
+        val barSpace = if (floating) 66.dp + 22.dp + pad.calculateBottomPadding() else 0.dp
+        Box(Modifier.fillMaxSize().then(if (floating) Modifier.backdropSource(backdrop) else Modifier)) {
+        if (Themes.glass) GlassWash(Modifier.matchParentSize())
+        CompositionLocalProvider(LocalBarSpace provides barSpace) {
+        Box(Modifier.padding(if (floating) PaddingValues(top = pad.calculateTopPadding()) else pad).fillMaxSize()) {
             val d = data
             when {
                 page == "follow" -> FollowScreen(st, d?.events.orEmpty(), now, onBack = { back() }, onChanged = { rearm() })
@@ -239,16 +247,24 @@ fun App(onTextScale: (Float) -> Unit = {}, onTheme: (String, String) -> Unit = {
             }
             val u = updateWaiting
             if (page == null && tab == Tab.HOME && u != null && Updater.dismissed(ctx) != u) {
-                Row(Modifier.align(Alignment.BottomCenter).padding(12.dp).clip(RoundedCornerShape(50)).background(C.lime)
+                Row(Modifier.align(Alignment.BottomCenter).padding(bottom = barSpace).padding(12.dp).clip(RoundedCornerShape(50)).background(C.lime)
                     .clickable { open("update") }.padding(start = 18.dp, end = 6.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("SportClock $u is ready · Update", color = C.onLime, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     TextButton(onClick = { Updater.dismiss(ctx, u); updateWaiting = null }) { Text("✕", color = C.onLime, fontFamily = Inter) }
                 }
             }
         }
+        }
+        }
+        if (floating) GlassTabBar(backdrop, Tab.entries.map { t ->
+            BarItem(if (t == Tab.MINE) myTabLabel(myTab) else t.label, tab == t, { tab = t }) { tint ->
+                if (t == Tab.MINE) MyTabIcon(myTab, data?.events.orEmpty()) else Icon(t.icon, null, Modifier.size(23.dp), tint = tint)
+            }
+        }, Modifier.align(Alignment.BottomCenter).padding(bottom = pad.calculateBottomPadding() + 10.dp).padding(horizontal = 14.dp))
+      }
     }
     // a live F1 session's flag recolours the palette (F1Now.kt); the sheet fades into it rather than snapping
-    val sheetColor by animateColorAsState(if (C.tile.alpha < 1f) C.bg else C.tile, tween(600), label = "sheet")
+    val sheetColor by animateColorAsState(if (C.tile.alpha < 1f || Themes.glass) C.bg else C.tile, tween(600), label = "sheet")
     detail?.let { e -> ModalBottomSheet(onDismissRequest = { detail = null }, containerColor = sheetColor, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         DetailSheet(e, now, scores.matches[e.id] ?: ExtraScores.map[e.id], scores.fetchedAt, onTeam = { detail = null; open("team:$it") },
             events = data?.events.orEmpty(), onPage = { detail = null; open(it) })
@@ -277,7 +293,7 @@ fun HomeScreen(st: AppState, events: List<Event>, now: Instant, scores: Map<Stri
     }
     // the items above the day groups, counted so a tap on the week strip can scroll to its day
     val before = 7 + if (list.isEmpty()) 1 else 0
-    LazyColumn(Modifier.fillMaxSize(), state = listState) {
+    LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = barPad()) {
         item { TopBar() }
         item { FilterPills(filter) { filter = it } }
         item { Spacer(Modifier.height(14.dp)); HeroPager(hs, now, st.pinned, onPin, onOpen, scores) { shown = it.event.id } }
@@ -299,7 +315,7 @@ fun CalendarScreen(st: AppState, events: List<Event>, now: Instant, scores: Map<
     val pool = remember(events, st.follows, filter, now) {
         events.filter { e -> !e.over(now) && when (filter) { Filter.FOLLOWING -> followed(e, st.follows); Filter.ALL -> true; else -> e.sport == filter.sport() } }
     }
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad()) {
         item {
             Column(Modifier.statusBarsPadding().padding(start = 20.dp, top = 8.dp, bottom = 10.dp)) {
                 Text("Calendar", color = C.fg, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 26.sp)
@@ -349,7 +365,7 @@ fun MoreScreen(updateWaiting: String?, onFollow: () -> Unit, onSettings: () -> U
 
 @Composable
 fun MoreItem(icon: ImageVector, title: String, sub: String, onClick: () -> Unit) {
-    Row(Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.tile).clickable(onClick = onClick).padding(16.dp),
+    Row(Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().glass(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = C.lime); Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
@@ -388,6 +404,7 @@ fun DetailSheet(e: Event, now: Instant, score: Score?, fetchedAt: Instant?, onTe
     // the competition's look: its colours and backdrop behind the whole sheet (the backdrop stays put while the sheet scrolls)
     CompetitionTheme(e.code)
     Box {
+    if (Themes.glass && compTheme(e.code) == null) GlassWash(Modifier.matchParentSize(), SheetWash.colors)
     CompBackdrop(e.code, Modifier.matchParentSize())
     Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 32.dp)) {
         // a league's name opens its page: fixtures, results and the table
@@ -449,7 +466,7 @@ fun AlertRow(e: Event, now: Instant) {
     if (!e.isTbc && e.start.isAfter(now)) {
         val ctx = LocalContext.current
         val on = AlertChoices.on && AlertChoices.wants(e)
-        Row(Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.tile2).padding(start = 14.dp).heightIn(min = 48.dp),
+        Row(Modifier.padding(top = 14.dp).fillMaxWidth().glass(RoundedCornerShape(12.dp), inner = true).padding(start = 14.dp).heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Text(when {
                 !AlertChoices.on -> "Alerts are off. Turn them on in More → Settings."

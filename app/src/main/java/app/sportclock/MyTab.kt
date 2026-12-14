@@ -124,7 +124,7 @@ private fun NflHub(events: List<Event>, now: Instant, scores: Map<String, Score>
         HubHeader("NFL", games.firstOrNull { !it.started(now) }?.session?.let { "Next: $it" } ?: "Games and standings", "NFL", onChange)
         Segments(listOf("Games", "Standings"), seg) { seg = it }
         Spacer(Modifier.height(8.dp))
-        if (seg == 0) LazyColumn(Modifier.fillMaxSize()) {
+        if (seg == 0) LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad()) {
             if (games.isEmpty()) item { Text("Loading the NFL schedule… if nothing appears, check your connection.", color = C.fg2, fontFamily = Inter, modifier = Modifier.padding(20.dp)) }
             dayGroups(games, now, scores, onOpen)
             item { Text("Schedule and scores from ESPN.", color = C.fg3, fontFamily = Inter, fontSize = 12.sp, modifier = Modifier.padding(20.dp)) }
@@ -138,7 +138,7 @@ private fun NflStandings(onTeam: (String) -> Unit) {
     var failed by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { runCatching { Nfl.standings() }.onSuccess { data = it }.onFailure { failed = true } }
     val d = data
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad()) {
         when {
             failed && d == null -> item { Text("Couldn't load the standings. Check your connection.", color = C.fg2, fontFamily = Inter, modifier = Modifier.padding(20.dp)) }
             d == null -> items(4) { Skeleton(120.dp, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
@@ -147,7 +147,7 @@ private fun NflStandings(onTeam: (String) -> Unit) {
                     Text(division, color = C.lime, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(start = 20.dp, top = 14.dp, bottom = 4.dp))
                 }
                 items(rows, key = { division + it.team }) { r ->
-                    Row(Modifier.padding(horizontal = 16.dp, vertical = 1.dp).fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(C.tile)
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 1.dp).fillMaxWidth().glass(RoundedCornerShape(8.dp))
                         .clickable { onTeam(r.team) }.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(short(r.team), Modifier.weight(1f), color = C.fg, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                         Text(listOf(r.wins, r.losses).joinToString("–") + if (r.ties.isNotBlank() && r.ties != "0") "–${r.ties}" else "",
@@ -173,7 +173,7 @@ fun MyTabChoices(current: String?, follows: Set<String>, events: List<Event>, on
     var query by remember { mutableStateOf("") }
     val teams = remember(events) { (events.filter { it.sport == Sport.FOOTBALL }.flatMap { it.teams } + NFL_TEAMS.keys).distinct().sorted() }
     val leagues = listOf("ENG", "ESP", "ITA", "GER", "FRA", "UCL", "EFL", "NED", "POR")
-    LazyColumn(modifier.imePadding()) {
+    LazyColumn(modifier.imePadding(), contentPadding = barPad()) {
         item {
             OutlinedTextField(query, { query = it }, placeholder = { Text("Find a team or league (e.g. United, Bundesliga)", fontFamily = Inter) }, singleLine = true,
                 leadingIcon = { Icon(Icons.Filled.Search, null) }, shape = RoundedCornerShape(28.dp),
@@ -264,7 +264,7 @@ private fun SeriesHub(code: String, events: List<Event>, now: Instant, scores: M
         Segments(parts, seg) { seg = it }
         Spacer(Modifier.height(8.dp))
         when (parts.getOrElse(seg) { parts[0] }) {
-            "Upcoming" -> LazyColumn(Modifier.fillMaxSize()) {
+            "Upcoming" -> LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad()) {
                 if (coming.isEmpty()) item { Text("Nothing on the calendar in the next three months.", color = C.fg2, fontFamily = Inter, modifier = Modifier.padding(20.dp)) }
                 dayGroups(coming, now, scores, onOpen)
                 item { Spacer(Modifier.height(24.dp)) }
@@ -282,12 +282,12 @@ private fun SeriesNews(code: String) {
     var stories by remember(code) { mutableStateOf<List<Story>?>(null) }
     LaunchedEffect(code) { stories = runCatching { news(setOf("c:$code")) }.getOrDefault(emptyList()) }
     val s = stories
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad()) {
         when {
             s == null -> items(5) { Skeleton(64.dp, Modifier.padding(horizontal = 16.dp, vertical = 3.dp)) }
             s.isEmpty() -> item { Text("No news right now.", color = C.fg2, fontFamily = Inter, modifier = Modifier.padding(20.dp)) }
             else -> items(s.take(25), key = { it.link }) { n ->
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.tile)
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().glass(RoundedCornerShape(12.dp))
                     .clickable { runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(n.link))) } }.padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     n.image?.let { coil.compose.AsyncImage(it, null, Modifier.size(width = 72.dp, height = 48.dp).clip(RoundedCornerShape(8.dp)),

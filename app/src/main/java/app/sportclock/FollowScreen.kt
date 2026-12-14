@@ -42,7 +42,7 @@ fun FollowScreen(st: AppState, events: List<Event>, now: Instant, onBack: () -> 
     fun nextFor(token: String) = events.firstOrNull { tokenMatches(token, it) && !it.over(now) }
     val allTeams = remember(events) { (events.flatMap { it.teams } + NFL_TEAMS.keys + NATIONS.keys).distinct().sorted() }
 
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding()) {
+    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = barPad()) {
         item {
             Row(Modifier.padding(start = 4.dp, end = 16.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = C.fg) }
@@ -91,11 +91,11 @@ fun FollowScreen(st: AppState, events: List<Event>, now: Instant, onBack: () -> 
                 row.forEach { k ->
                     val role = k.role()
                     val p = st.favs[k]
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(C.tile).clickable { picking = k }.padding(vertical = 12.dp, horizontal = 6.dp),
+                    Column(Modifier.weight(1f).glass(RoundedCornerShape(18.dp)).clickable { picking = k }.padding(vertical = 12.dp, horizontal = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         if (p != null) Image(painterResource(p.avatar), null, contentScale = ContentScale.Crop, alignment = BiasAlignment(p.fx * 2 - 1, p.fy * 2 - 1),
                             modifier = Modifier.size(60.dp).clip(CircleShape).border(2.dp, C.lime, CircleShape))
-                        else Box(Modifier.size(60.dp).clip(CircleShape).background(C.tile2))
+                        else Box(Modifier.size(60.dp).glass(CircleShape, inner = true))
                         Text(p?.name ?: "None", color = C.fg, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, textAlign = TextAlign.Center,
                             maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
                         Text(if (p == null) role else "$role · ${p.team}", color = C.fg2, fontFamily = Inter, fontSize = 12.sp, maxLines = 1)
@@ -158,7 +158,7 @@ fun FollowScreen(st: AppState, events: List<Event>, now: Instant, onBack: () -> 
                     Column(Modifier.padding(6.dp).clip(RoundedCornerShape(14.dp)).clickable {
                         Repo.clearFav(ctx, kind); st.favs = Kind.entries.associateWith { Repo.fav(ctx, it) }; onChanged(); picking = null
                     }.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(Modifier.size(72.dp).clip(CircleShape).background(C.tile2).border(2.dp, if (st.favs[kind] == null) C.lime else Color.Transparent, CircleShape),
+                        Box(Modifier.size(72.dp).glass(CircleShape, inner = true).border(2.dp, if (st.favs[kind] == null) C.lime else Color.Transparent, CircleShape),
                             contentAlignment = Alignment.Center) { Text("—", color = C.fg2, fontFamily = Inter, fontSize = 22.sp) }
                         Text(if (kind == Kind.PLAYER || kind == Kind.NFL_PLAYER) "None (badges)" else "None", color = C.fg, fontFamily = Inter, fontSize = 13.sp, textAlign = TextAlign.Center,
                             maxLines = 2, modifier = Modifier.padding(top = 6.dp))
@@ -180,7 +180,7 @@ fun FollowScreen(st: AppState, events: List<Event>, now: Instant, onBack: () -> 
 
 @Composable
 fun ToggleRow(dot: Color, title: String, sub: String, on: Boolean, onToggle: (Boolean) -> Unit) {
-    Row(Modifier.padding(horizontal = 16.dp, vertical = 1.dp).fillMaxWidth().heightIn(min = 72.dp).clip(RoundedCornerShape(6.dp)).background(C.tile)
+    Row(Modifier.padding(horizontal = 16.dp, vertical = 1.dp).fillMaxWidth().heightIn(min = 72.dp).glass(RoundedCornerShape(6.dp))
         .clickable { onToggle(!on) }.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Dot(dot, 10.dp); Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {

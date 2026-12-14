@@ -110,7 +110,11 @@ private fun StatusBanner(s: F1Snapshot) {
     // live: the flag's colour; otherwise the page's own card colour as it is (the F1 look's card is see-through white,
     // so forcing it opaque made a white box with white text)
     val col = if (s.live) trackColor(s.track).copy(alpha = .9f) else C.tile
-    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(col).padding(12.dp)) {
+    // glass: a pane tinted with the flag while live, clear otherwise
+    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth()
+        .then(if (Themes.glass) Modifier.glass(RoundedCornerShape(14.dp), tint = if (s.live) col else null)
+            .then(if (s.live) Modifier.background(col.copy(alpha = .55f)) else Modifier)
+            else Modifier.clip(RoundedCornerShape(14.dp)).background(col)).padding(12.dp)) {
         val ink = if (s.live) Color.White else C.fg                     // white on a flag colour, the theme's text on a plain card
         Text("${s.meeting} · ${s.session}", color = ink, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(when {
@@ -127,10 +131,10 @@ private fun StatusBanner(s: F1Snapshot) {
 }
 
 @Composable
-private fun TimingTower(s: F1Snapshot) = LazyColumn {
+private fun TimingTower(s: F1Snapshot) = LazyColumn(contentPadding = barPad()) {
     items(s.lines, key = { "t" + it.number }) { l ->
         val d = s.drivers[l.number]
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.tile)
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().glass(RoundedCornerShape(10.dp))
             .padding(end = 10.dp).height(48.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(5.dp).fillMaxHeight().background(teamColor(d?.colour.orEmpty())))
             Text(if (l.pos == 99) "–" else "${l.pos}", Modifier.width(36.dp).padding(start = 8.dp), style = Digits, fontSize = 19.sp, color = if (l.pos == 1) C.lime else C.fg)
@@ -157,12 +161,12 @@ private fun TimingTower(s: F1Snapshot) = LazyColumn {
 @Composable private fun F1Note(t: String) = Text(t, color = C.fg3, fontFamily = Inter, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp))
 
 @Composable
-private fun RaceControl(s: F1Snapshot) = LazyColumn {
+private fun RaceControl(s: F1Snapshot) = LazyColumn(contentPadding = barPad()) {
     if (s.messages.isEmpty()) item { F1Note("No race control messages yet.") }
     items(s.messages.reversed().withIndex().toList(), key = { "m" + it.index }) { (_, m) ->
         val col = when { m.flag.contains("RED") -> RED; m.flag.contains("YELLOW") -> YELLOW; m.flag == "GREEN" || m.flag == "CLEAR" -> GREEN
             m.category == "SafetyCar" -> ORANGE; m.flag == "BLUE" -> Color(0xFF1E88E5); m.flag == "CHEQUERED" -> C.fg; else -> C.fg3 }
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.tile).padding(10.dp),
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().glass(RoundedCornerShape(10.dp)).padding(10.dp),
             verticalAlignment = Alignment.Top) {
             Box(Modifier.padding(top = 4.dp).size(10.dp).clip(CircleShape).background(col))
             Spacer(Modifier.width(10.dp))
@@ -180,7 +184,7 @@ private fun PitStops(s: F1Snapshot) {
     val livePits = s.pits.sortedByDescending { it.lap.toIntOrNull() ?: 0 }
     var history by remember { mutableStateOf<Pair<String, List<PitStop>>?>(null) }
     if (livePits.isEmpty()) LaunchedEffect(Unit) { history = runCatching { jolpicaPitStops() }.getOrNull() }
-    LazyColumn {
+    LazyColumn(contentPadding = barPad()) {
         if (livePits.isNotEmpty()) {
             item { SectionLabel("Pit lane times · ${s.session}") }
             items(livePits, key = { "p" + it.number + it.lap }) { p ->
@@ -206,7 +210,7 @@ private fun PitStops(s: F1Snapshot) {
 
 @Composable
 private fun PitRow(who: String, lap: String, stop: String, duration: String, what: String) =
-    Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.tile).padding(12.dp),
+    Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().glass(RoundedCornerShape(10.dp)).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text(who, Modifier.weight(1f), color = C.fg, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
         Text(listOfNotNull("lap $lap", stop.takeIf { it.isNotBlank() }?.let { "stop $it" }).joinToString(" · "), color = C.fg2, fontFamily = Inter, fontSize = 13.sp)
@@ -233,7 +237,7 @@ private fun TrackMapView(s: F1Snapshot) {
             m == null -> Box(Modifier.fillMaxWidth().height(260.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = C.lime) }
             else -> {
                 val whole = if (s.live && s.track in setOf("4", "5", "6", "7")) trackColor(s.track) else null
-                TrackCanvas(m, flagged, whole, Modifier.padding(16.dp).fillMaxWidth().aspectRatio(1.15f).clip(RoundedCornerShape(16.dp)).background(C.tile))
+                TrackCanvas(m, flagged, whole, Modifier.padding(16.dp).fillMaxWidth().aspectRatio(1.15f).glass(RoundedCornerShape(16.dp)))
                 Text(when {
                     whole != null -> "${trackWord(s.track)}: the whole track is neutralised."
                     flagged.isNotEmpty() -> "Flags now: " + flagged.entries.joinToString { "sector ${it.key} ${it.value.lowercase()}" }
@@ -358,7 +362,7 @@ fun UpgradesDoc(meeting: String, year: Int) {
             f to withContext(Dispatchers.IO) { PdfRenderer(ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)).use { it.pageCount } }
         }.onSuccess { doc = it }.onFailure { if (it !is CancellationException) failed = it.message ?: "not available" }
     }
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad()) {
         item {
             Text("Upgrades · ${meeting}", color = C.fg, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(start = 20.dp))
             Text("The FIA's Car Presentation Submissions: every team's new parts, why, and how they work. Pinch a page to zoom.",
@@ -472,7 +476,7 @@ fun F1WeekendView(e: Event, events: List<Event>, now: Instant, onPage: (String) 
             else if (done.isEmpty()) Text("No results published yet.", color = C.fg2, fontFamily = Inter, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
             done.forEach { r ->
                 val rows = r.rows.orEmpty()
-                Column(Modifier.padding(top = 6.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.tile2)
+                Column(Modifier.padding(top = 6.dp).fillMaxWidth().glass(RoundedCornerShape(10.dp), inner = true)
                     .clickable { open = if (open == r.name) null else r.name }.padding(10.dp)) {
                     Text(r.name, color = C.fg, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                     Reveal("wk:${e.title}:${r.name}") {
@@ -552,7 +556,7 @@ fun F1Hub(events: List<Event>, now: Instant, onOpen: (Event) -> Unit, onPage: (S
 private fun WeekendHeader(race: Event, events: List<Event>, now: Instant, onOpen: (Event) -> Unit) {
     val weekend = events.filter { it.code == "F1" && it.title == race.title && Duration.between(it.start, race.start).abs().toDays() <= 5 }.sortedBy { it.start }
     val next = weekend.firstOrNull { it.inProgress(now) } ?: weekend.firstOrNull { !it.started(now) }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.tile).clickable { next?.let(onOpen) }.padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(18.dp)).clickable { next?.let(onOpen) }.padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             LogoChip("F1", 24.dp); Spacer(Modifier.width(10.dp))
             Text(race.title, color = C.fg, fontFamily = Inter, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -575,13 +579,13 @@ private fun SeasonView(events: List<Event>, now: Instant, onOpen: (Event) -> Uni
     var list by remember { mutableStateOf<List<SeasonRace>?>(null) }
     LaunchedEffect(year) { list = runCatching { season(year) }.getOrDefault(emptyList()) }
     val l = list
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad()) {
         if (l == null) items(6) { Skeleton(60.dp, Modifier.padding(horizontal = 16.dp, vertical = 3.dp)) }
         else if (l.isEmpty()) item { Text("Couldn't load the calendar. Check your connection.", color = C.fg2, fontFamily = Inter, modifier = Modifier.padding(20.dp)) }
         else items(l, key = { "r" + it.round }) { r ->
             val ev = events.firstOrNull { it.code == "F1" && it.session == "Race" && r.start != null && Duration.between(it.start, r.start).abs().toDays() <= 2 }
             val past = r.start?.isBefore(now) == true
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.tile)
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().glass(RoundedCornerShape(12.dp))
                 .clickable(enabled = ev != null) { ev?.let(onOpen) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("${r.round}", Modifier.width(30.dp), style = Digits, fontSize = 19.sp, color = if (ev != null && !past) C.lime else C.fg3)
                 Column(Modifier.weight(1f)) {

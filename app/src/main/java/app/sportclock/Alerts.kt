@@ -36,6 +36,8 @@ object Settings {
     fun setCardArt(ctx: Context, v: String) { Repo.prefs(ctx).edit().putString("cardArt", v).apply(); Themes.cardArt = v }
     /** The look: "night" or "paddock", and "system", "light" or "dark". */
     /** A look for each big competition on its pages (CompThemes.kt), or the plain look everywhere. */
+    fun glass(ctx: Context) = Repo.prefs(ctx).getBoolean("glass", true)
+    fun setGlass(ctx: Context, on: Boolean) { Repo.prefs(ctx).edit().putBoolean("glass", on).apply(); Themes.glass = on }
     fun compThemes(ctx: Context) = Repo.prefs(ctx).getBoolean("compThemes", true)
     fun setCompThemes(ctx: Context, on: Boolean) { Repo.prefs(ctx).edit().putBoolean("compThemes", on).apply(); Themes.compOn = on }
     fun palette(ctx: Context) = Repo.prefs(ctx).getString("palette", "night")!!

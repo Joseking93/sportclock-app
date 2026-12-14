@@ -77,7 +77,7 @@ fun LiveDisc(e: Event, score: Score?, now: Instant, modifier: Modifier = Modifie
     val frac = (mins.toFloat() / e.mins.coerceAtLeast(1)).coerceIn(0f, 1f)
     val minute = score?.detail?.takeIf { it.isNotBlank() && it.length <= 7 }
     val live = C.live
-    Box(modifier.size(88.dp).clip(CircleShape).background(C.bg.copy(alpha = .7f)), contentAlignment = Alignment.Center) {
+    Box(modifier.size(88.dp).then(if (Themes.glass) Modifier.glass(CircleShape, tint = Color.Black) else Modifier.clip(CircleShape).background(C.bg.copy(alpha = .7f))), contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize().padding(3.dp)) {
             drawCircle(live.copy(alpha = .25f), style = Stroke(6.dp.toPx()))
             drawArc(live, -90f, 360f * frac, false, style = Stroke(6.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
@@ -128,7 +128,7 @@ private fun TeamTile(team: String, events: List<Event>, now: Instant, scores: Ma
     val crest = info?.logo?.takeIf { it.isNotBlank() } ?: remember(team) { Repo.prefs(ctx).getString("logo2:$team", null) }
     LaunchedEffect(info?.logo) { info?.logo?.takeIf { it.isNotBlank() }?.let { Repo.prefs(ctx).edit().putString("logo2:$team", it).apply() } }
     val next = remember(team, events, now) { events.firstOrNull { team in it.teams && !it.over(now) } }
-    Column(Modifier.width(178.dp).clip(RoundedCornerShape(16.dp)).background(C.tile).clickable { onTeam(team) }.padding(12.dp)) {
+    Column(Modifier.width(178.dp).glass(RoundedCornerShape(16.dp)).clickable { onTeam(team) }.padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (crest != null) AsyncImage(crest, null, Modifier.size(28.dp)) else Dot(C.fg3, 28.dp)
             Spacer(Modifier.width(8.dp))

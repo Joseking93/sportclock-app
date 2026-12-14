@@ -2,6 +2,11 @@
 
 Newest first. Each version's APK is attached to its GitHub Release.
 
+## 2.38 (14 Dec 2026)
+
+- **Liquid glass.** Cards, chips, the hero card's badges and the match page's tabs are now panes of glass over a soft wash of colour: your theme's accent and two hues around it, or the two clubs' colours on a match page. The tab bar floats over the list. On Android 12 and newer it blurs what scrolls under it, and on Android 13 and newer it also bends the picture near its rim. Settings › Glass › Flat brings back the old look.
+- **Fixture data fixes itself.** Boxing cards now come from ESPN's boxing schedule and F1 weekends from Jolpica, both refreshed every day, like football and UFC. The 2027 F1 calendar will appear on its own once it's published.
+
 ## 2.37 (5 Dec 2026)
 
 - **Delayed kick-offs move in the app.** When a match starts late or is moved on the day (United v Coventry went from 15:00 to 16:35 UTC), the app takes ESPN's kick-off time. The list, the NEXT UP card, the countdowns, the widget and the alerts all follow it, and the row shows Moved. The app checks games starting in the next three hours as well as live ones, so a delay usually shows before the old kick-off time.

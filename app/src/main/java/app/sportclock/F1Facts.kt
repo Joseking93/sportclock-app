@@ -83,7 +83,7 @@ object F1Facts {
 /** One card: bars for a comparison, a single big number otherwise. */
 @Composable
 fun FactCard(f: Fact, credit: String, modifier: Modifier = Modifier) = Column(modifier.fillMaxWidth().heightIn(min = 256.dp)
-    .clip(RoundedCornerShape(18.dp)).background(C.tile2).padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp)) {
+    .glass(RoundedCornerShape(18.dp), inner = true).padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp)) {
     Text(f.tag, color = C.lime, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.6.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     Text(f.title, color = C.fg, fontFamily = Inter, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, lineHeight = 22.sp, modifier = Modifier.padding(top = 5.dp, bottom = 8.dp))
     if (f.kind == "bars") {
@@ -160,7 +160,7 @@ fun FactOfTheDay(events: List<Event>, follows: Set<String>, now: Instant, onOpen
     val facts = remember(doc, race.id) { factsFor(doc, race, Repo.fav(ctx, Kind.DRIVER)?.name) }
     if (facts.isEmpty()) return
     val f = facts[(localDate(now).dayOfYear % facts.size)]
-    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.tile).clickable { onOpen(race) }.padding(14.dp)) {
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp).fillMaxWidth().glass(RoundedCornerShape(16.dp)).clickable { onOpen(race) }.padding(14.dp)) {
         Text("WORTH KNOWING · ${f.tag}", color = C.lime, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.2.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(f.title, color = C.fg, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 4.dp))
     }

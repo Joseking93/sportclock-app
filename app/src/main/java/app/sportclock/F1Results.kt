@@ -323,7 +323,7 @@ private fun RacesTab(s: F1Season, round: Int, session: String, onRound: (Int) ->
     var quali by remember(s.year, race.round) { mutableStateOf<List<QualRow>?>(null) }
     if (session == "Qualifying") LaunchedEffect(s.year, race.round) { quali = runCatching { F1Seasons.qualifying(s.year, race.round) }.getOrDefault(emptyList()) }
     val rows = if (session == "Sprint") s.sprints[race.round].orEmpty() else race.rows
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad(40.dp)) {
         item {
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Picker(race.locality, s.races.reversed().map { "${it.round}. ${it.locality}" }, flagOf(race.country)) { o -> o.substringBefore('.').toIntOrNull()?.let(onRound) }
@@ -397,7 +397,7 @@ private fun TableHead(a: String, b: String, c: String, d: String) {
 /** Second, first, third: faces over steps of gold, silver and bronze. */
 @Composable
 private fun Podium(top: List<ResRow>, faces: Map<String, String>) {
-    Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.tile).padding(start = 8.dp, end = 8.dp, top = 14.dp),
+    Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp).fillMaxWidth().glass(RoundedCornerShape(16.dp)).padding(start = 8.dp, end = 8.dp, top = 14.dp),
         verticalAlignment = Alignment.Bottom) {
         listOf(1 to SILVER, 0 to GOLD, 2 to BRONZE).forEach { (i, col) ->
             val r = top[i]
@@ -426,7 +426,7 @@ private fun DriversTab(s: F1Season, fav: Person?, onRace: (Int) -> Unit) {
     val shown = when (filter) { "All" -> s.drivers; "Following" -> s.drivers.filter { isFav(it, fav) }; else -> s.drivers.filter { it.team == filter } }
     val lead = s.drivers.firstOrNull()?.points ?: 0.0
     val last5 = s.races.takeLast(5)
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad(40.dp)) {
         item {
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterPill("All drivers", filter == "All") { filter = "All" }
@@ -521,7 +521,7 @@ private fun FormChip(c: FormCell, d: DriverStanding, onRace: (Int) -> Unit) {
 /** The two team-mates over the season, side by side with bars. */
 @Composable
 private fun H2HCard(h: HeadToHead, s: F1Season) {
-    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.tile)) {
+    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().glass(RoundedCornerShape(16.dp))) {
         Box(Modifier.fillMaxWidth().height(3.dp).background(f1TeamColor(h.a.team)))
         Column(Modifier.padding(14.dp)) {
             Row {
@@ -580,7 +580,7 @@ private fun TeamsTab(s: F1Season, fav: Person?) {
     val lead = s.teams.firstOrNull()?.points ?: 0.0
     val last5 = s.races.takeLast(5)
     val pairs = s.races.lastOrNull()?.rows.orEmpty().groupBy { it.team }.mapValues { (_, l) -> l.joinToString(" · ") { it.family } }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad(40.dp)) {
         item {
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterPill("All teams", filter == "All") { filter = "All" }
@@ -632,10 +632,10 @@ private fun TeamsTab(s: F1Season, fav: Person?) {
 
 @Composable
 private fun AwardsTab(s: F1Season) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad(40.dp)) {
         item { Big("${s.year} season leaders", "After round ${s.races.last().round}") }
         items(awards(s), key = { it.title }) { a ->
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.tile).padding(14.dp)) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth().glass(RoundedCornerShape(16.dp)).padding(14.dp)) {
                 Text(a.title.uppercase(Locale.ROOT), color = F1_RED, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = .5.sp)
                 Text(a.what, color = C.fg3, fontFamily = Inter, fontSize = 11.5.sp)
                 a.leaders.forEachIndexed { i, (name, n) ->

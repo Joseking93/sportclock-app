@@ -67,7 +67,7 @@ fun F1RaceWeek(onPage: (String) -> Unit) {
     WeekHeading("Title fight")
     val t = title
     if (t == null) { if (loading) Skeleton(90.dp, Modifier.padding(top = 6.dp)) else Text("Standings unavailable right now.", color = C.fg2, fontFamily = Inter, fontSize = 13.sp) }
-    else Column(Modifier.padding(top = 6.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.tile2).padding(12.dp)) {
+    else Column(Modifier.padding(top = 6.dp).fillMaxWidth().glass(RoundedCornerShape(12.dp), inner = true).padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("1", Modifier.width(22.dp), style = Digits, fontSize = 18.sp, color = C.lime)
             Text(t.leader.name, Modifier.weight(1f), color = C.fg, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -116,7 +116,7 @@ fun F1RaceWeek(onPage: (String) -> Unit) {
 @Composable
 fun NewsRow(s: Story) {
     val ctx = LocalContext.current
-    Row(Modifier.padding(top = 4.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.tile2)
+    Row(Modifier.padding(top = 4.dp).fillMaxWidth().glass(RoundedCornerShape(12.dp), inner = true)
         .clickable { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(s.link))) } }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
         if (s.image != null) { AsyncImage(s.image, null, Modifier.size(width = 76.dp, height = 50.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop); Spacer(Modifier.width(10.dp)) }
         Column(Modifier.weight(1f)) {
@@ -132,7 +132,7 @@ fun F1NewsScreen() {
     var news by remember { mutableStateOf(WeekCache.news) }
     LaunchedEffect(Unit) { news = fresh({ WeekCache.news }, { WeekCache.news = it }) { f1News() } ?: emptyList() }
     val n = news
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), contentPadding = barPad()) {
         item { Text("F1 news", color = C.fg, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 24.sp, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)) }
         if (n == null) items(6) { Skeleton(64.dp, Modifier.padding(top = 4.dp)) }
         else items(n, key = { it.link }) { NewsRow(it) }

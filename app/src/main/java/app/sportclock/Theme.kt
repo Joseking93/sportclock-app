@@ -50,6 +50,8 @@ object Themes {
     val comps = androidx.compose.runtime.mutableStateListOf<Palette>()
     /** Competition themes on or off (Settings). */
     var compOn by mutableStateOf(true)
+    /** The liquid-glass look (Glass.kt) or the flat one it replaced (Settings). */
+    var glass by mutableStateOf(true)
     /** "photos" or "drawn", for the sports with no person or badges on their card (see SportArt.kt). */
     var cardArt by mutableStateOf("photos")
     fun pick(palette: String, dark: Boolean) = when (palette) { "paddock" -> if (dark) PADDOCK_DARK else PADDOCK_LIGHT; else -> if (dark) NIGHT_DARK else NIGHT_LIGHT }

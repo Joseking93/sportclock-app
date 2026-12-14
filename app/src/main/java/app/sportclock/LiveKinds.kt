@@ -58,7 +58,7 @@ object LiveKinds {
 @Composable
 fun LiveKindsRow(ctx: Context, token: String, onChanged: () -> Unit) {
     val ks = LiveKinds.kinds(token)
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.tile)
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().glass(RoundedCornerShape(14.dp))
         .padding(start = 14.dp, end = 10.dp, top = 10.dp, bottom = 4.dp)) {
         Text(if (token.startsWith("c:")) series(token.substring(2))?.name ?: token.substring(2) else token.substring(2),
             color = C.fg, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)

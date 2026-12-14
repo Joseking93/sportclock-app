@@ -160,7 +160,7 @@ private fun DayPage(day: LocalDate, today: LocalDate, st: AppState, events: List
     val groups = rest.groupBy { it.event.code }.entries.sortedBy { compRank(it.key) }
     fun score(g: DayGame) = g.score ?: scores.matches[g.event.id]
 
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad()) {
         st.follows.filter { it.startsWith("t:") && it.substring(2) !in NFL_TEAMS }.takeIf { it.isNotEmpty() && day == today }?.let { ts ->
             item {
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -186,13 +186,13 @@ private fun DayPage(day: LocalDate, today: LocalDate, st: AppState, events: List
                 }
             }
             item(key = "g$code") {
-                Column(Modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(14.dp)).background(C.tile)) {
+                Column(Modifier.padding(horizontal = 16.dp).glass(RoundedCornerShape(14.dp))) {
                     // groups in order (Nations League A before B), each with its label, as FotMob splits them
                     val ordered = l.sortedWith(compareBy({ it.group }, { it.event.start }))
                     ordered.forEachIndexed { i, g ->
                         val label = groupLabel(code, g.group)
                         if (label.isNotEmpty() && (i == 0 || ordered[i - 1].group != g.group))
-                            Text(label, Modifier.padding(start = 12.dp, top = 10.dp, bottom = 2.dp).clip(RoundedCornerShape(10.dp)).background(C.tile2)
+                            Text(label, Modifier.padding(start = 12.dp, top = 10.dp, bottom = 2.dp).glass(RoundedCornerShape(10.dp), inner = true)
                                 .padding(horizontal = 10.dp, vertical = 3.dp), color = C.fg, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                         else if (i > 0) Box(Modifier.padding(start = 64.dp).fillMaxWidth().height(1.dp).background(C.line))
                         MatchRow(g, score(g), now, inGroup = true) { onOpen(g.event) }
@@ -244,7 +244,7 @@ private fun MatchRow(g: DayGame, score: Score?, now: Instant, showComp: Boolean 
         else -> timeText(e)
     }
     val body = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 9.dp)
-    Row((if (inGroup) Modifier else Modifier.padding(horizontal = 16.dp, vertical = 2.dp).clip(RoundedCornerShape(14.dp)).background(C.tile)).then(body),
+    Row((if (inGroup) Modifier else Modifier.padding(horizontal = 16.dp, vertical = 2.dp).glass(RoundedCornerShape(14.dp))).then(body),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.width(44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(state, color = if (live) C.lime else if (done) C.fg2 else C.fg, fontFamily = Inter, fontWeight = if (live) FontWeight.Bold else FontWeight.SemiBold,
@@ -256,7 +256,7 @@ private fun MatchRow(g: DayGame, score: Score?, now: Instant, showComp: Boolean 
             listOf(Triple(g.home, g.homeLogo, h to a), Triple(g.away, g.awayLogo, a to h)).forEach { (name, logo, goals) ->
                 val won = done && !hidden && goals.first != null && goals.second != null && goals.first!! > goals.second!!
                 Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (logo.isNotBlank()) coil.compose.AsyncImage(logo, null, Modifier.size(18.dp)) else Box(Modifier.size(18.dp).clip(RoundedCornerShape(9.dp)).background(C.tile2))
+                    if (logo.isNotBlank()) coil.compose.AsyncImage(logo, null, Modifier.size(18.dp)) else Box(Modifier.size(18.dp).glass(RoundedCornerShape(9.dp), inner = true))
                     Spacer(Modifier.width(8.dp))
                     Text(name, Modifier.weight(1f), color = if (done && !won && !hidden) C.fg2 else C.fg, fontFamily = Inter,
                         fontWeight = if (won) FontWeight.Bold else FontWeight.Medium, fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)

@@ -223,7 +223,7 @@ fun F1Home(events: List<Event>, now: Instant, onOpen: (Event) -> Unit, onPage: (
         }
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad(40.dp)) {
         race?.let { r -> item { RaceCard(r, events, gp, now, onOpen, onSeg) } }
 
         item {
@@ -233,7 +233,7 @@ fun F1Home(events: List<Event>, now: Instant, onOpen: (Event) -> Unit, onPage: (
                 QuickChip("Videos", "▷") { open("https://www.youtube.com/@Formula1/videos") }
                 fav?.let { p ->
                     val pos = drivers.firstOrNull { personKey(it.name.substringAfterLast(' ')) == personKey(p.name.substringAfterLast(' ')) }?.pos
-                    Row(Modifier.clip(RoundedCornerShape(20.dp)).background(C.tile).clickable { onSeg(3) }.padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+                    Row(Modifier.glass(RoundedCornerShape(20.dp)).clickable { onSeg(3) }.padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Image(painterResource(p.avatar), null, contentScale = ContentScale.Crop, alignment = BiasAlignment(p.fx * 2 - 1, p.fy * 2 - 1),
                             modifier = Modifier.size(28.dp).clip(CircleShape))
@@ -241,7 +241,7 @@ fun F1Home(events: List<Event>, now: Instant, onOpen: (Event) -> Unit, onPage: (
                         if (pos != null) Text("  P$pos", style = Digits, color = C.fg2, fontSize = 14.sp)
                     }
                     val tpos = teams.firstOrNull { it.name.contains(p.team, true) || p.team.contains(it.name, true) }?.pos
-                    Row(Modifier.clip(RoundedCornerShape(20.dp)).background(C.tile).clickable { onSeg(3) }.padding(horizontal = 12.dp, vertical = 9.dp),
+                    Row(Modifier.glass(RoundedCornerShape(20.dp)).clickable { onSeg(3) }.padding(horizontal = 12.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(10.dp).clip(CircleShape).background(f1TeamColor(p.team)))
                         Text("  ${p.team}", color = C.fg, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
@@ -257,7 +257,7 @@ fun F1Home(events: List<Event>, now: Instant, onOpen: (Event) -> Unit, onPage: (
         if (hero.isNotEmpty()) item {
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(hero, key = { it.link }) { s ->
-                    Box(Modifier.width(300.dp).height(200.dp).clip(RoundedCornerShape(16.dp)).background(C.tile2).clickable { open(s.link) }) {
+                    Box(Modifier.width(300.dp).height(200.dp).glass(RoundedCornerShape(16.dp), inner = true).clickable { open(s.link) }) {
                         AsyncImage(s.image, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color.Black.copy(alpha = .85f))))
                         Column(Modifier.align(Alignment.BottomStart).padding(14.dp)) {
@@ -296,12 +296,12 @@ fun F1Home(events: List<Event>, now: Instant, onOpen: (Event) -> Unit, onPage: (
         if (top.isNotEmpty()) {
             item { Heading("Top news", "All news ›") { onPage("f1news") } }
             item {
-                Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.tile)) {
+                Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().glass(RoundedCornerShape(16.dp))) {
                     top.forEachIndexed { i, s ->
                         if (i > 0) Box(Modifier.padding(horizontal = 12.dp).fillMaxWidth().height(1.dp).background(C.line))
                         Row(Modifier.fillMaxWidth().clickable { open(s.link) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             if (s.image != null) AsyncImage(s.image, null, contentScale = ContentScale.Crop, modifier = Modifier.size(72.dp, 54.dp).clip(RoundedCornerShape(8.dp)))
-                            else Box(Modifier.size(72.dp, 54.dp).clip(RoundedCornerShape(8.dp)).background(C.tile2))
+                            else Box(Modifier.size(72.dp, 54.dp).glass(RoundedCornerShape(8.dp), inner = true))
                             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                                 Text(s.title, color = C.fg, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 Text("${s.tag}${s.at?.let { " · " + ago(it, now) } ?: ""}", color = C.fg3, fontFamily = Inter, fontSize = 11.5.sp, modifier = Modifier.padding(top = 3.dp))
@@ -326,7 +326,7 @@ fun F1Home(events: List<Event>, now: Instant, onOpen: (Event) -> Unit, onPage: (
                 Spoiler("f1home") {
                     Column(Modifier.padding(horizontal = 16.dp)) {
                         rh?.let { v ->
-                            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.tile).clickable { open(v.url) }) {
+                            Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(16.dp)).clickable { open(v.url) }) {
                                 Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(C.tile2)) {
                                     AsyncImage(v.thumb, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                                     Text("RACE HIGHLIGHTS", Modifier.padding(10.dp).clip(RoundedCornerShape(6.dp)).background(Color.Black.copy(alpha = .75f))
@@ -344,9 +344,9 @@ fun F1Home(events: List<Event>, now: Instant, onOpen: (Event) -> Unit, onPage: (
                             }
                         }
                         qh?.let { v ->
-                            Row(Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.tile).clickable { open(v.url) }.padding(10.dp),
+                            Row(Modifier.padding(top = 8.dp).fillMaxWidth().glass(RoundedCornerShape(14.dp)).clickable { open(v.url) }.padding(10.dp),
                                 verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.size(112.dp, 63.dp).clip(RoundedCornerShape(8.dp)).background(C.tile2)) {
+                                Box(Modifier.size(112.dp, 63.dp).glass(RoundedCornerShape(8.dp), inner = true)) {
                                     AsyncImage(v.thumb, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                                     PlayDot(Modifier.align(Alignment.Center), 28.dp)
                                 }
@@ -373,7 +373,7 @@ fun F1Home(events: List<Event>, now: Instant, onOpen: (Event) -> Unit, onPage: (
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(seasonVids, key = { "h" + it.id }) { v ->
                             Column(Modifier.width(220.dp).clickable { open(v.url) }) {
-                                Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)).background(C.tile2)) {
+                                Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).glass(RoundedCornerShape(12.dp), inner = true)) {
                                     AsyncImage(v.thumb, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                                     PlayDot(Modifier.align(Alignment.BottomStart).padding(8.dp), 30.dp)
                                 }
@@ -407,7 +407,7 @@ private fun Heading(title: String, action: String?, onAction: (() -> Unit)?) {
 
 @Composable
 private fun QuickChip(label: String, glyph: String, onClick: () -> Unit) {
-    Row(Modifier.clip(RoundedCornerShape(20.dp)).background(C.tile).clickable { onClick() }.padding(horizontal = 14.dp, vertical = 9.dp),
+    Row(Modifier.glass(RoundedCornerShape(20.dp)).clickable { onClick() }.padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text(glyph, color = C.fg2, fontSize = 13.sp)
         Text("  $label", color = C.fg, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
@@ -418,7 +418,7 @@ private fun QuickChip(label: String, glyph: String, onClick: () -> Unit) {
 @Composable
 internal fun Spoiler(key: String, content: @Composable () -> Unit) {
     if (Spoilers.on && key !in Spoilers.revealed) {
-        Text("Highlights and results hidden · tap to show", Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.tile)
+        Text("Highlights and results hidden · tap to show", Modifier.padding(horizontal = 16.dp).fillMaxWidth().glass(RoundedCornerShape(14.dp))
             .clickable { Spoilers.revealed += key }.padding(16.dp), color = C.lime, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
     } else content()
 }
@@ -432,7 +432,7 @@ private fun PlayDot(modifier: Modifier, size: Dp) {
 
 @Composable
 private fun StoryTile(v: YtVideo, onClick: () -> Unit) {
-    Box(Modifier.size(118.dp, 160.dp).clip(RoundedCornerShape(12.dp)).background(C.tile2).clickable { onClick() }) {
+    Box(Modifier.size(118.dp, 160.dp).glass(RoundedCornerShape(12.dp), inner = true).clickable { onClick() }) {
         AsyncImage(v.thumb, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.4f to Color.Transparent, 1f to Color.Black.copy(alpha = .9f))))
         Column(Modifier.align(Alignment.BottomStart).padding(8.dp)) {
@@ -446,7 +446,7 @@ private fun StoryTile(v: YtVideo, onClick: () -> Unit) {
 
 @Composable
 private fun MomentCard(v: YtVideo, now: Instant, onClick: () -> Unit) {
-    Box(Modifier.size(150.dp, 250.dp).clip(RoundedCornerShape(14.dp)).background(C.tile2).clickable { onClick() }) {
+    Box(Modifier.size(150.dp, 250.dp).glass(RoundedCornerShape(14.dp), inner = true).clickable { onClick() }) {
         AsyncImage(v.thumb, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = .9f))))
         if (v.published?.let { Duration.between(it, now).toHours() < 48 } == true)
@@ -469,7 +469,7 @@ private fun RaceCard(race: Event, events: List<Event>, gp: GpInfo?, now0: Instan
     val live = weekend.firstOrNull { it.inProgress(now) }
     val next = weekend.firstOrNull { !it.started(now) }
     val place = race.title.replace(" Grand Prix", "").replace(" GP", "")
-    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.tile).padding(16.dp)) {
+    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().glass(RoundedCornerShape(18.dp)).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             gp?.country?.let(::flagOf)?.takeIf { it.isNotEmpty() }?.let { Text("$it ", fontSize = 20.sp) }
             Text(place, Modifier.weight(1f), color = C.fg, fontFamily = Inter, fontWeight = FontWeight.Black, fontSize = 24.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -477,7 +477,7 @@ private fun RaceCard(race: Event, events: List<Event>, gp: GpInfo?, now0: Instan
         val dates = weekend.firstOrNull()?.let { f -> "${localDate(f.start).dayOfMonth}–${daySub(localDate(race.start)).substringAfter(' ').uppercase(Locale.ROOT)}" }
         Text(listOfNotNull(gp?.round?.let { "ROUND $it" }, dates).joinToString(" · "), color = C.fg2, fontFamily = Inter, fontWeight = FontWeight.SemiBold,
             fontSize = 12.sp, letterSpacing = .5.sp, modifier = Modifier.padding(top = 2.dp))
-        Column(Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.tile2).padding(12.dp)) {
+        Column(Modifier.padding(top = 12.dp).fillMaxWidth().glass(RoundedCornerShape(14.dp), inner = true).padding(12.dp)) {
             if (live != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(7.dp).clip(CircleShape).background(F1_RED))
@@ -510,7 +510,7 @@ private fun RaceCard(race: Event, events: List<Event>, gp: GpInfo?, now0: Instan
                     Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(left.toDays() to "DAYS", left.toHoursPart().toLong() to "HRS", left.toMinutesPart().toLong() to "MIN", left.toSecondsPart().toLong() to "SEC")
                             .forEachIndexed { i, (n, l) ->
-                                Column(Modifier.width(44.dp).clip(RoundedCornerShape(8.dp)).background(C.tile).padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Column(Modifier.width(44.dp).glass(RoundedCornerShape(8.dp)).padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text("%02d".format(n), style = Digits, color = if (i == 3) F1_RED else C.fg, fontSize = 20.sp)
                                     Text(l, color = C.fg3, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 7.5.sp)
                                 }
@@ -569,8 +569,8 @@ private fun StandingsCard(drivers: List<Standing>, teams: List<Standing>, fav: P
     fun mine(s: Standing) = fav != null && if (cons) (s.name.contains(fav.team, true) || fav.team.contains(s.name, true))
         else personKey(s.name.substringAfterLast(' ')) == personKey(fav.name.substringAfterLast(' '))
     val shown = (rows.take(3) + rows.filter(::mine)).distinct()
-    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.tile).padding(10.dp)) {
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.tile2).padding(3.dp)) {
+    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().glass(RoundedCornerShape(16.dp)).padding(10.dp)) {
+        Row(Modifier.fillMaxWidth().glass(RoundedCornerShape(10.dp), inner = true).padding(3.dp)) {
             listOf(false to "Drivers", true to "Constructors").forEach { (c, l) ->
                 Text(l, Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(if (cons == c) C.tile else Color.Transparent).clickable { cons = c }.padding(vertical = 8.dp),
                     color = if (cons == c) C.fg else C.fg2, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,

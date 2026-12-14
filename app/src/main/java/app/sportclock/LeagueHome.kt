@@ -56,7 +56,7 @@ fun kenyaTv(code: String): String? = KENYA_TV[code]
 @Composable
 fun KenyaTvLine(code: String, modifier: Modifier = Modifier) {
     val tv = kenyaTv(code) ?: return
-    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.tile2).padding(horizontal = 14.dp, vertical = 10.dp),
+    Row(modifier.fillMaxWidth().glass(RoundedCornerShape(12.dp), inner = true).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text("📺", fontSize = 16.sp); Spacer(Modifier.width(10.dp))
         Column {
@@ -160,7 +160,7 @@ fun LeagueOverview(code: String, st: AppState, events: List<Event>, now: Instant
     fun open(url: String) = runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
     val mine = st.follows.filter { it.startsWith("t:") }.map { it.substring(2) }
 
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad()) {
         item { KenyaTvLine(code, Modifier.padding(horizontal = 16.dp)) }
         item { Label("This round", "All fixtures ›") { onSeg("Fixtures") } }
         if (round.isEmpty()) item { Text("No fixtures listed yet.", color = C.fg2, fontFamily = Inter, modifier = Modifier.padding(horizontal = 20.dp)) }
@@ -169,7 +169,7 @@ fun LeagueOverview(code: String, st: AppState, events: List<Event>, now: Instant
         table?.rows?.takeIf { it.isNotEmpty() }?.let { rows ->
             item { Label("Table", "Full table ›") { onSeg("Table") } }
             item {
-                Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.tile).padding(vertical = 6.dp)) {
+                Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().glass(RoundedCornerShape(14.dp)).padding(vertical = 6.dp)) {
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
                         Text("", Modifier.width(28.dp)); Text("Club", Modifier.weight(1f), color = C.fg3, fontFamily = Inter, fontSize = 12.sp)
                         listOf("P", "GD", "Pts").forEach { Text(it, Modifier.width(36.dp), color = C.fg3, fontFamily = Inter, fontSize = 12.sp) }
@@ -225,7 +225,7 @@ fun LeagueOverview(code: String, st: AppState, events: List<Event>, now: Instant
         if (!stories.isNullOrEmpty()) {
             item { Label("News") }
             items(stories, key = { "s" + it.link }) { s ->
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.tile)
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().glass(RoundedCornerShape(12.dp))
                     .clickable { open(s.link) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     s.image?.let { AsyncImage(it, null, Modifier.size(width = 72.dp, height = 48.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop); Spacer(Modifier.width(10.dp)) }
                     Text(s.title, color = C.fg, fontFamily = Inter, fontSize = 14.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
@@ -239,7 +239,7 @@ fun LeagueOverview(code: String, st: AppState, events: List<Event>, now: Instant
 
 @Composable
 private fun LeaderBox(list: List<Leader>, what: String, mine: List<String>) =
-    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.tile).padding(vertical = 4.dp)) {
+    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().glass(RoundedCornerShape(14.dp)).padding(vertical = 4.dp)) {
         list.forEachIndexed { i, l ->
             val me = mine.any { sameClubStrict(it, l.team) }
             Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {

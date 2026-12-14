@@ -89,6 +89,8 @@ fun MatchPage(e: Event, now: Instant, score: Score?, fetchedAt: Instant?, onTeam
     val d = data
     val hidden = Spoilers.hidden(e) && e.started(now)
     val (hc, ac) = if (d != null) remember(d.home, d.away) { teamColors(d.home, d.away) } else (C.lime to C.fg2)
+    // the two clubs' colours glow behind the sheet (Glass.kt)
+    if (d != null) DisposableEffect(hc, ac) { SheetWash.colors = listOf(hc, ac); onDispose { SheetWash.colors = emptyList() } }
 
     MatchHeader(e, now, score, d, hidden, onTeam)
     if (!e.started(now)) alertRow()
@@ -145,11 +147,13 @@ private fun MatchHeader(e: Event, now: Instant, score: Score?, d: MatchData?, hi
     val aw = d?.away?.score ?: score?.away
     val started = e.started(now) || (d?.started == true)
     val live = d?.state == "in" || score?.status in setOf("IN_PLAY", "PAUSED")
-    Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.Top) {
+    Row(Modifier.fillMaxWidth().padding(top = 14.dp)
+        .then(if (Themes.glass) Modifier.glass(RoundedCornerShape(24.dp)).padding(vertical = 14.dp, horizontal = 6.dp) else Modifier),
+        verticalAlignment = Alignment.Top) {
         listOf(0, 1).forEach { i ->
             if (i == 1) Column(Modifier.weight(1f).padding(top = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (started && hs != null && aw != null) {
-                    if (hidden) Text("Show score", Modifier.clip(RoundedCornerShape(10.dp)).background(C.tile2).clickable { Spoilers.revealed += e.id }
+                    if (hidden) Text("Show score", Modifier.glass(RoundedCornerShape(10.dp), inner = true).clickable { Spoilers.revealed += e.id }
                         .padding(horizontal = 14.dp, vertical = 10.dp), color = C.lime, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                     else Text("$hs - $aw", style = Digits, color = C.fg, fontSize = 46.sp, maxLines = 1)
                     val det = (d?.detail ?: score?.detail).orEmpty()
@@ -168,7 +172,7 @@ private fun MatchHeader(e: Event, now: Instant, score: Score?, d: MatchData?, hi
             val name = e.teams.getOrNull(if (i == 0) 0 else 1) ?: team?.name.orEmpty()
             Column(Modifier.width(104.dp).clickable { onTeam(name) }, horizontalAlignment = Alignment.CenterHorizontally) {
                 if (!team?.logo.isNullOrBlank()) AsyncImage(team!!.logo, null, Modifier.size(52.dp))
-                else Box(Modifier.size(52.dp).clip(CircleShape).background(C.tile2))
+                else Box(Modifier.size(52.dp).glass(CircleShape, inner = true))
                 Text(short(name), color = C.fg, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, textAlign = TextAlign.Center,
                     maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
             }
@@ -186,6 +190,7 @@ private fun MatchHeader(e: Event, now: Instant, score: Score?, d: MatchData?, hi
 
 @Composable
 private fun TabStrip(tabs: List<String>, sel: String, onPick: (String) -> Unit) {
+    if (Themes.glass) { GlassSegments(tabs, sel, Modifier.padding(top = 14.dp), onPick); return }
     Column(Modifier.padding(top = 14.dp)) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             tabs.forEach { t ->
@@ -237,7 +242,7 @@ private fun EventMark(kind: String) = when (kind) {
 }
 
 @Composable private fun Tile(content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(14.dp)).background(C.tile).padding(12.dp), content = content)
+    Column(Modifier.fillMaxWidth().padding(bottom = 10.dp).glass(RoundedCornerShape(14.dp)).padding(12.dp), content = content)
 @Composable private fun TileTitle(t: String) = Text(t, Modifier.fillMaxWidth().padding(bottom = 8.dp), color = C.fg, fontFamily = Inter,
     fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center)
 
@@ -256,7 +261,7 @@ private fun FactsTab(e: Event, now: Instant, d: MatchData, hc: Color, ac: Color)
         shown.forEach { ev ->
             when (ev.kind) {
                 "ht", "ft", "90" -> Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
-                    Text("${if (ev.kind == "ht") "HT" else if (ev.kind == "ft") "FT" else "90'"}  ${ev.score}", Modifier.clip(RoundedCornerShape(10.dp)).background(C.tile2)
+                    Text("${if (ev.kind == "ht") "HT" else if (ev.kind == "ft") "FT" else "90'"}  ${ev.score}", Modifier.glass(RoundedCornerShape(10.dp), inner = true)
                         .padding(horizontal = 12.dp, vertical = 3.dp), style = Digits, color = C.fg2, fontSize = 13.sp, letterSpacing = .6.sp)
                 }
                 else -> TimelineRow(ev)
@@ -515,7 +520,7 @@ private fun CommentaryTab(d: MatchData) {
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(C.line))
     }
-    if (!all && d.commentary.size > 40) Text("Show all ${d.commentary.size}", Modifier.padding(top = 10.dp).clip(RoundedCornerShape(10.dp)).background(C.tile2)
+    if (!all && d.commentary.size > 40) Text("Show all ${d.commentary.size}", Modifier.padding(top = 10.dp).glass(RoundedCornerShape(10.dp), inner = true)
         .clickable { all = true }.padding(horizontal = 14.dp, vertical = 8.dp), color = C.lime, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
 }
 

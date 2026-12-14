@@ -146,7 +146,7 @@ fun LastResults(st: AppState, events: List<Event>, now: Instant, scores: Map<Str
     }.distinctBy { it.second.id }.filter { it.second.id !in skip }          // a result still on its NEXT UP card isn't repeated
     recent.forEach { (team, e) ->
         val sc = scores[e.id]?.takeIf { it.status == "FINISHED" && it.home != null }
-        if (sc != null) key(e.id) { Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.tile)
+        if (sc != null) key(e.id) { Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().glass(RoundedCornerShape(16.dp))
             .clickable { onTeam(team) }.padding(16.dp)) {
             Text("FULL TIME · ${dayWord(e.start, now)}", color = C.lime, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.5.sp)
             Reveal("ft:${e.id}") {
@@ -179,7 +179,7 @@ fun TeamScreen(team: String, events: List<Event>, now: Instant, scores: Map<Stri
     var all by rememberSaveable { mutableStateOf(false) }
     val next = remember(team, events, now) { events.filter { team in it.teams && !it.over(now) }.take(2) }
 
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding()) {
+    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = barPad()) {
         if (onBack != null) item { TextButton(onClick = onBack, modifier = Modifier.padding(start = 4.dp, top = 4.dp)) { Text("‹ Back", color = C.lime, fontFamily = Inter) } }
         header?.let { h -> item { h() } }
         item {
@@ -213,7 +213,7 @@ fun TeamScreen(team: String, events: List<Event>, now: Instant, scores: Map<Stri
                 item { Spacer(Modifier.height(10.dp)); Segments(listOf("Results", "Fixtures"), tab) { tab = it; all = false }; Spacer(Modifier.height(6.dp)) }
                 val list = if (tab == 0) info.allResults() else info.allFixtures()
                 items(if (all) list else list.take(8), key = { "g" + tab + it.date }) { g ->
-                    Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.tile)
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().glass(RoundedCornerShape(10.dp))
                         .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.width(76.dp)) {
                             Text(dayMon(g.date), color = C.fg3, fontFamily = Inter, fontSize = 13.sp)
@@ -240,7 +240,7 @@ fun TeamScreen(team: String, events: List<Event>, now: Instant, scores: Map<Stri
         if (!stories.isNullOrEmpty()) {
             item { SectionLabel("News") }
             items(stories, key = { "s" + it.link }) { s ->
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.tile)
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().glass(RoundedCornerShape(12.dp))
                     .clickable { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(s.link))) } }.padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     s.image?.let { AsyncImage(it, null, Modifier.size(width = 72.dp, height = 48.dp).clip(RoundedCornerShape(8.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Crop); Spacer(Modifier.width(10.dp)) }
@@ -255,7 +255,7 @@ fun TeamScreen(team: String, events: List<Event>, now: Instant, scores: Map<Stri
 /** One cup and how the club is doing in it: a coloured mark, the cup's name and the state of the run. */
 @Composable
 private fun CupRunRow(r: CupRun) =
-    Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.tile).height(IntrinsicSize.Min),
+    Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().glass(RoundedCornerShape(10.dp)).height(IntrinsicSize.Min),
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(5.dp).fillMaxHeight().background(r.cup.color))
         Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 9.dp)) {
@@ -318,10 +318,10 @@ private fun SessionRows(code: String, w: RaceWeekend, s: RaceSession) {
         s.state == "pre" -> Note("${s.name} hasn't run yet${s.start?.let { " · ${dayWord(it, Instant.now())} ${hm(it)}" } ?: ""}.")
         rows == null && !failed -> Loading()
         rows.isNullOrEmpty() -> Note("No results published for ${s.name}.")
-        else -> LazyColumn {
+        else -> LazyColumn(contentPadding = barPad()) {
             item { Reveal("race:$code:${w.name}:${s.name}") { Spacer(Modifier.height(0.dp)) } }
             if (!Spoilers.on || "race:$code:${w.name}:${s.name}" in Spoilers.revealed) items(rows, key = { "r" + it.pos + it.name }) { r ->
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.tile)
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().glass(RoundedCornerShape(10.dp))
                     .padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${r.pos}", Modifier.width(32.dp), style = Digits, fontSize = 19.sp, color = if (r.pos == 1) C.lime else C.fg2)
                     Column(Modifier.weight(1f)) {
@@ -344,14 +344,14 @@ fun UfcView() {
     when {
         failed && card == null -> Note("Couldn't load the card. Check your connection.")
         card == null -> Loading()
-        else -> LazyColumn {
+        else -> LazyColumn(contentPadding = barPad()) {
             item {
                 Text(card.name, color = C.fg, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(start = 20.dp, top = 4.dp))
                 card.date?.let { Text("${dayWord(it, Instant.now())} · ${hm(it)} your time", color = C.fg2, fontFamily = Inter, fontSize = 13.sp, modifier = Modifier.padding(start = 20.dp)) }
                 Spacer(Modifier.height(8.dp))
             }
             items(card.bouts.withIndex().toList(), key = { "b" + it.index }) { (i, b) ->
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.tile).padding(12.dp)) {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().glass(RoundedCornerShape(12.dp)).padding(12.dp)) {
                     Text((if (i == 0) "MAIN EVENT · " else "") + b.weight.uppercase(), color = if (i == 0) C.lime else C.fg3, fontFamily = Inter,
                         fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.2.sp)
                     if (b.state == "post" && b.winner != null) Reveal("bout:${card.name}:$i") {

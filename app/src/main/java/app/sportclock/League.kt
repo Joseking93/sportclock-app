@@ -65,7 +65,7 @@ fun LeagueBody(code: String, st: AppState, events: List<Event>, now: Instant, sc
         Spacer(Modifier.height(8.dp))
         when (name) {
             "Overview" -> LeagueOverview(code, st, events, now, scores, onOpen, onTeam) { seg = segs.indexOf(it).coerceAtLeast(0) }
-            "Fixtures" -> LazyColumn(Modifier.fillMaxSize()) {
+            "Fixtures" -> LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad()) {
                 if (fixtures.isEmpty()) item { Text("No fixtures listed yet.", color = C.fg2, fontFamily = Inter, modifier = Modifier.padding(20.dp)) }
                 // a whole season is hundreds of games: the next 30 first
                 dayGroups(if (more) fixtures else fixtures.take(30), now, scores, onOpen)
@@ -74,7 +74,7 @@ fun LeagueBody(code: String, st: AppState, events: List<Event>, now: Instant, sc
                 }
                 item { Text("Fixtures from the league's own schedule, in your time.", color = C.fg3, fontFamily = Inter, fontSize = 12.sp, modifier = Modifier.padding(20.dp)) }
             }
-            "Results" -> LazyColumn(Modifier.fillMaxSize()) {
+            "Results" -> LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad()) {
                 val r = results
                 when {
                     r == null -> items(6) { Skeleton(60.dp, Modifier.padding(horizontal = 16.dp, vertical = 3.dp)) }

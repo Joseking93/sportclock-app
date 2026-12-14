@@ -56,7 +56,7 @@ fun LogoChip(code: String, size: Dp = 22.dp) {
 /* ---------- segmented control ---------- */
 @Composable
 fun Segments(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(C.tile).padding(4.dp)) {
+    Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth().glass(RoundedCornerShape(22.dp)).padding(4.dp)) {
         options.forEachIndexed { i, o ->
             Box(Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(19.dp)).background(if (i == selected) C.lime else Color.Transparent)
                 .clickable { onSelect(i) }, contentAlignment = Alignment.Center) {
@@ -118,7 +118,7 @@ fun TablesView(st: AppState, only: String? = null, onTeam: ((String) -> Unit)? =
         when {
             failed -> Text("Couldn't load the table. Check your connection.", color = C.fg2, fontFamily = Inter, modifier = Modifier.padding(20.dp))
             t == null -> Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = C.lime) }
-            else -> LazyColumn {
+            else -> LazyColumn(contentPadding = barPad()) {
                 item {
                     Row(Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
                         Text("#", Modifier.width(28.dp), color = C.fg3, fontFamily = Inter, fontSize = 12.sp)
@@ -163,10 +163,10 @@ fun F1View() {
         when {
             failed -> Text("Couldn't load the standings. Check your connection.", color = C.fg2, fontFamily = Inter, modifier = Modifier.padding(20.dp))
             d == null -> Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = C.lime) }
-            else -> LazyColumn {
+            else -> LazyColumn(contentPadding = barPad()) {
                 item { Text(d.first, color = C.fg2, fontFamily = Inter, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) }
                 items(d.second) { s ->
-                    Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.tile)
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().glass(RoundedCornerShape(10.dp))
                         .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(s.pos, Modifier.width(30.dp), style = Digits, fontSize = 20.sp, color = if (s.pos == "1") C.lime else C.fg2)
                         Column(Modifier.weight(1f)) {
@@ -191,7 +191,7 @@ fun NewsScreen(st: AppState, now: Instant) {
     var tag by rememberSaveable { mutableStateOf("All") }
     LaunchedEffect(st.follows) { stories = runCatching { news(st.follows) }.getOrDefault(emptyList()) }
     val tags = listOf("All") + (stories.orEmpty().map { it.tag }.distinct())
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad()) {
         item { ScreenTitle("News", "Headlines for what you follow") }
         item {
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -204,7 +204,7 @@ fun NewsScreen(st: AppState, now: Instant) {
             else -> {
                 if (s.isEmpty()) item { Text("No headlines right now. Check your connection.", color = C.fg2, fontFamily = Inter, modifier = Modifier.padding(20.dp)) }
                 items(s.filter { tag == "All" || it.tag == tag }, key = { it.link }) { n ->
-                    Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.tile)
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().glass(RoundedCornerShape(14.dp))
                         .clickable { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(n.link))) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (n.image != null) AsyncImage(n.image, null, contentScale = ContentScale.Crop,
                             modifier = Modifier.size(width = 104.dp, height = 70.dp).clip(RoundedCornerShape(10.dp)))
@@ -235,7 +235,7 @@ fun SettingsScreen(onBack: () -> Unit, onChanged: () -> Unit, onTextScale: (Floa
     val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         alerts = granted; Settings.setAlertsOn(ctx, granted); AlertChoices.on = granted; onChanged()
     }
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding()) {
+    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = barPad()) {
         item {
             Row(Modifier.padding(start = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = onBack) { Text("‹ Back", color = C.lime, fontFamily = Inter) }
@@ -266,7 +266,7 @@ fun SettingsScreen(onBack: () -> Unit, onChanged: () -> Unit, onTextScale: (Floa
             }
             items(AlertChoices.follows.sortedWith(compareBy({ !it.startsWith("c:") }, { tokenLabel(it) })).toList()) { t ->
                 val all = alertsAll(t, AlertChoices.flipped)
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.tile)
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().glass(RoundedCornerShape(10.dp))
                     .padding(start = 14.dp, end = 8.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (t.startsWith("c:")) { LogoChip(t.substring(2), 20.dp); Spacer(Modifier.width(10.dp)) }
                     Text(tokenLabel(t), Modifier.weight(1f), color = C.fg, fontFamily = Inter, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -343,6 +343,18 @@ fun SettingsScreen(onBack: () -> Unit, onChanged: () -> Unit, onTextScale: (Floa
                 }
             }
             Text("For MotoGP, NASCAR, IndyCar, UFC and boxing cards: race and fight photos, or drawn scenes (octagon, ring, oval, trophy) in your theme's colours.",
+                color = C.fg3, fontFamily = Inter, fontSize = 12.sp, modifier = Modifier.padding(start = 20.dp, top = 8.dp, end = 20.dp))
+        }
+        item { SectionLabel("Glass") }
+        item {
+            var on by remember { mutableStateOf(Settings.glass(ctx)) }
+            Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(true to "Liquid glass", false to "Flat").forEach { (key, label) ->
+                    FilterChip(on == key, { on = key; Settings.setGlass(ctx, key) }, label = { Text(label, fontFamily = Inter) },
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = C.lime, selectedLabelColor = C.onLime, labelColor = C.fg))
+                }
+            }
+            Text("Cards, chips and the tab bar as panes of glass over a soft wash of colour; the tab bar floats and blurs what scrolls under it. Flat is the look from before 2.38.",
                 color = C.fg3, fontFamily = Inter, fontSize = 12.sp, modifier = Modifier.padding(start = 20.dp, top = 8.dp, end = 20.dp))
         }
         item { SectionLabel("Competition themes") }

@@ -90,7 +90,7 @@ fun RadioView(s: F1Snapshot) {
             player.prepareAsync()
         }.onFailure { Diag.log("radio: $it"); playing = null; loadingUrl = null }
     }
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad()) {
         if (s.radio.isEmpty()) item { Text("No team radio yet this session.", color = C.fg2, fontFamily = Inter, modifier = Modifier.padding(20.dp)) }
         items(s.radio, key = { it.url }) { r ->
             val on = playing == r.url
@@ -123,7 +123,7 @@ private fun tyreCol(t: String) = when (t.uppercase()) { "SOFT" -> Color(0xFFE539
 fun StrategyView(s: F1Snapshot) {
     val order = s.lines.map { it.number }.filter { (s.stints[it]?.isNotEmpty()) == true }
     val most = maxOf(s.totalLaps ?: 0, order.maxOfOrNull { n -> s.stints[n]!!.sumOf { it.laps } } ?: 0, 1)
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad()) {
         item {
             Row(Modifier.padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 listOf("SOFT", "MEDIUM", "HARD", "INTERMEDIATE", "WET").forEach { t ->
@@ -139,7 +139,7 @@ fun StrategyView(s: F1Snapshot) {
             val stints = s.stints[n]!!
             Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().height(26.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(s.tla(n), Modifier.width(44.dp), color = C.fg, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                Row(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(5.dp)).background(C.tile)) {
+                Row(Modifier.weight(1f).fillMaxHeight().glass(RoundedCornerShape(5.dp))) {
                     val used = stints.sumOf { it.laps }.coerceAtMost(most)
                     stints.filter { it.laps > 0 }.forEach { st ->
                         Box(Modifier.weight(st.laps.toFloat()).fillMaxHeight().padding(end = 1.dp).background(tyreCol(st.compound).copy(alpha = if (st.new) 1f else .6f)),
@@ -171,7 +171,7 @@ fun LapChartView(s: F1Snapshot) {
         }
         if (laps < 2) { Text("The lap chart builds as the race goes on.", color = C.fg2, fontFamily = Inter, modifier = Modifier.padding(20.dp)); return@Column }
         val maxPos = cars.flatMap { s.laps[it]!! }.maxOrNull()?.coerceAtLeast(cars.size) ?: 20
-        Canvas(Modifier.padding(16.dp).fillMaxWidth().height(380.dp).clip(RoundedCornerShape(14.dp)).background(C.tile)) {
+        Canvas(Modifier.padding(16.dp).fillMaxWidth().height(380.dp).glass(RoundedCornerShape(14.dp))) {
             val left = 26.dp.toPx(); val right = 40.dp.toPx(); val top = 10.dp.toPx(); val bottom = 18.dp.toPx()
             val w = size.width - left - right; val h = size.height - top - bottom
             fun x(lap: Int) = left + w * (lap - 1) / (laps - 1).coerceAtLeast(1)
@@ -200,7 +200,7 @@ fun LapChartView(s: F1Snapshot) {
 /* ---------- speeds and fastest laps ---------- */
 
 @Composable
-fun SpeedsView(s: F1Snapshot) = LazyColumn(Modifier.fillMaxSize()) {
+fun SpeedsView(s: F1Snapshot) = LazyColumn(Modifier.fillMaxSize(), contentPadding = barPad()) {
     item { Text("Fastest laps", color = C.lime, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(start = 20.dp, top = 6.dp, bottom = 4.dp)) }
     if (s.bestLaps.isEmpty()) item { Text("No laps yet.", color = C.fg2, fontFamily = Inter, modifier = Modifier.padding(horizontal = 20.dp)) }
     items(s.bestLaps.take(10), key = { "bl" + it.number }) { b -> BestRow(s, b, b.value) }
@@ -212,7 +212,7 @@ fun SpeedsView(s: F1Snapshot) = LazyColumn(Modifier.fillMaxSize()) {
 
 @Composable
 private fun BestRow(s: F1Snapshot, b: F1Best, value: String) =
-    Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.tile).height(42.dp),
+    Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp).fillMaxWidth().glass(RoundedCornerShape(10.dp)).height(42.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(5.dp).fillMaxHeight().background(team(s, b.number)))
         Text("${b.pos}", Modifier.width(34.dp).padding(start = 10.dp), style = Digits, fontSize = 17.sp, color = if (b.pos == 1) PURPLE else C.fg2)
